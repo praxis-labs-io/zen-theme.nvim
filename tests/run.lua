@@ -120,6 +120,15 @@ applied_reset = nil
 vim.api.nvim_exec_autocmds("User", { pattern = "ZenThemeHarness" })
 check("fires ColorScheme from inside a non-nested autocmd", reacted > 0, true)
 
+-- The shipped colorschemes load, and each sets the background its theme needs.
+reload().stop()
+for scheme, background in pairs({ ["zen-ink"] = "dark", ["zen-paper"] = "light" }) do
+  check(scheme .. " loads", pcall(vim.cmd.colorscheme, scheme), true)
+  check(scheme .. " names itself", vim.g.colors_name, scheme)
+  check(scheme .. " sets background", vim.o.background, background)
+  check(scheme .. " paints Normal", vim.api.nvim_get_hl(0, { name = "Normal" }).bg ~= nil, true)
+end
+
 vim.fn.delete(dir, "rf")
 
 if #failures == 0 then
